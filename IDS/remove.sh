@@ -10,14 +10,10 @@ if [ -f docker-compose.langfuse.yml ]; then
   source ./export-langfuse-config.sh
 fi
 
-trace "Removing containers..."
-docker compose $COMPOSE_FILES rm -f
-
-trace "Removing network..."
-docker network rm ids_default 2>/dev/null
+trace "Stopping and removing containers and network..."
+docker compose $COMPOSE_FILES down
 
 trace "Cleaning IRIS Durable Folder"
-docker volume rm business-360_iris-durable-volume
 docker volume rm total-view_iris-durable-volume
 docker volume rm idfs_iris-durable-volume
 docker volume rm ids_iris-durable-volume

@@ -19,7 +19,6 @@ services:
     - TV_ENCRYPTION_MODE=INSECURE
     - SEMANTIC_SEARCH_DEFAULT_CONNECTION=semantic-search-webgateway:80
     - SEMANTIC_SEARCH_JDBC_URL=semantic-search-iris:1972
-    - PDF_CHUNKER_DEFAULT_CONNECTION=http://semantic-search-pdf-parser:5001/api
     - CONF_SEMANTIC_SEARCH_LLM_ORCH_IMAGE_TAG=${CONF_SEMANTIC_SEARCH_LLM_ORCH_IMAGE_TAG}
     command: --key /tmp/iris.key
     ports:
