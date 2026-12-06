@@ -4,6 +4,7 @@ AlternateDirectory=/volumes/dur/journal2/
 
 [config]
 wijdir=/volumes/dur/wij/
+globals=0,0,512,0,0,0
 
 [Startup]
 PasswordHash=6364e7d79b28f81071a7a26d7a67aa83c9f95e41ececeaf16d06a47e9f330e82be096329adf3b1a5d66a8768417ad354871c45a4cedb4f33b627c81c3f25aab3,68606183143c7a67f9ab24924ad37f223780f99c3444d03c2c198c7fdc3c8282b44a93140a29c7a69224e0f30653cd8ae3e62d8b0e9fb59f7abafac1f4fc6cd5,10000,SHA512
