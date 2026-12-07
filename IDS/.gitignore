@@ -16,6 +16,7 @@ irisaa-volumes/home-atscale
 # IRIS
 iris-volumes/DurableSYS
 iris-volumes/files-dir
+iris-volumes/encryptionkeys
 iris-volumes/generated-files
 
 # Search

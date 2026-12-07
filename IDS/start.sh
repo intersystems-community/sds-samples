@@ -54,17 +54,39 @@ then
     exit_with_error "Could not find file './licenses/iris.key'."
 fi
 
+# IDS's encryption key is kept in ./iris-volumes/encryptionkeys, with the data it encrypted.
+# Compositions created before 2.14.1 kept it inside the IRIS container, which an upgrade
+# replaces: copy it out first, or IDS can't read its data after the upgrade.
+if [ ! -f ./iris-volumes/encryptionkeys/EncryptionKeyFile ];
+then
+    mkdir -p ./iris-volumes/encryptionkeys
+    chmod og+rwx ./iris-volumes/encryptionkeys
+    if docker inspect ids-business360-iris-1 >/dev/null 2>&1;
+    then
+        # Older compositions also kept IRIS's write image journal and journals in the container, and
+        # their stop.sh could kill IRIS before it shut down. Let the old container recover and shut
+        # down cleanly before it is replaced, or the upgraded IRIS will not let anyone log in.
+        msg "Shutting down the existing IDS container cleanly before upgrading it (this takes a minute or two)..."
+        docker start ids-business360-iris-1 >/dev/null
+        exit_if_error "Could not start the existing IDS container."
+        for i in $(seq 1 120); do
+            [ "$(docker inspect ids-business360-iris-1 --format '{{.State.Health.Status}}' 2>/dev/null)" = "healthy" ] && break
+            sleep 5
+        done
+        docker stop -t 300 ids-business360-iris-1 >/dev/null
+        exit_if_error "Could not stop the existing IDS container."
+        msg "Keeping the encryption key of the existing IDS container..."
+        docker cp ids-business360-iris-1:/intersystems/encryptionkeys/EncryptionKeyFile ./iris-volumes/encryptionkeys/EncryptionKeyFile
+        exit_if_error "Could not copy the encryption key out of the existing IDS container."
+        chmod og+rw ./iris-volumes/encryptionkeys/EncryptionKeyFile
+    fi
+fi
+
 # trace "Making sure ./iris-volumes has the files-dir folder"
 if [ ! -d ./iris-volumes/files-dir ];
 then
     mkdir -p ./iris-volumes/files-dir
     chmod og+rwx ./iris-volumes/files-dir
-fi
-
-if [ ! -d ./semanticsearch/volumes ];
-then
-    mkdir -p ./semanticsearch/volumes
-    chmod og+rwx ./semanticsearch/volumes
 fi
 
 # trace "Making sure ./irisaa-volumes can be writable for other users so that atscale inside the container can create its conf and data folders..."
@@ -78,18 +100,6 @@ fi
 REMOVE_ORPHANS=""
 if [ "$DEPLOY_LANGFUSE" == "true" ]; then
   REMOVE_ORPHANS="--remove-orphans"
-fi
-
-# Workaround: The 2026.1 webgateway entrypoint is not idempotent — on restart it
-# appends a duplicate "Listen 80" directive, causing Apache to fail. Remove the
-# container before `up` so it gets a fresh writable layer.
-WG_CONTAINER="semantic-search-webgateway"
-if docker inspect "$WG_CONTAINER" >/dev/null 2>&1; then
-  WG_VERSION=$(docker inspect "$WG_CONTAINER" --format '{{index .Config.Labels "com.intersystems.platform-version"}}' 2>/dev/null)
-  if [[ "$WG_VERSION" == 2026.1.* ]]; then
-    trace "Detected 2026.1 webgateway ($WG_VERSION) — removing container to avoid duplicate Listen directive on restart..."
-    docker rm -f "$WG_CONTAINER" >/dev/null 2>&1
-  fi
 fi
 
 # trace "Starting the composition..."

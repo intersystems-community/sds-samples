@@ -4,6 +4,8 @@ services:
   business360-iris:
     image: irepo.intersystems.com/sds-docker-dev/totalview/iris:${VERSION}
     hostname: business360-iris
+    # IRIS needs more than Docker's default 10 seconds to shut down cleanly.
+    stop_grace_period: 2m
     # extra_hosts:
     #   - "host.docker.internal:host-gateway"
     #   - "kafka1:${CONF_KAFKA_HOST}"
@@ -17,8 +19,6 @@ services:
     - ISC_CPF_MERGE_FILE=/tmp/merge.cpf
     - ISC_DATA_DIRECTORY=/volumes/dur
     - TV_ENCRYPTION_MODE=INSECURE
-    - SEMANTIC_SEARCH_DEFAULT_CONNECTION=semantic-search-webgateway:80
-    - SEMANTIC_SEARCH_JDBC_URL=semantic-search-iris:1972
     - CONF_SEMANTIC_SEARCH_LLM_ORCH_IMAGE_TAG=${CONF_SEMANTIC_SEARCH_LLM_ORCH_IMAGE_TAG}
     command: --key /tmp/iris.key
     ports:
@@ -30,6 +30,11 @@ services:
     - type: bind
       source: ./iris-volumes/files-dir
       target: /intersystems/FileInterface
+    # IDS's encryption key must stay with its data: each image ships a different key, and
+    # IDS can't read what it encrypted after an upgrade if the key stays in the old container.
+    - type: bind
+      source: ./iris-volumes/encryptionkeys
+      target: /intersystems/encryptionkeys
     - type: bind
       source: ./SecurityConfigIRISAuth.json
       target: /etc/config/security/SecurityConfig.json
@@ -100,8 +105,6 @@ services:
     depends_on:
       business360-iris:
         condition: service_healthy
-      semantic-search-iris:
-        condition: service_healthy
     environment:
     - IDFS_HOST=business360-iris
     - IDFS_PORT=1972
@@ -117,56 +120,6 @@ services:
       - type: bind
         source: ./SecurityConfigIRISAuth.json
         target: /etc/config/security/SecurityConfig.json
-
-  semantic-search-iris:
-    image: irepo.intersystems.com/sds-docker-dev/totalview/vectordb:${VERSION}
-    container_name: semantic-search-iris
-    hostname: semantic-search-iris
-    restart: always
-    ports:
-      - "1972:1972"
-    environment:
-      - ISC_DATA_DIRECTORY=/volumes/dur
-      - ISC_CPF_MERGE_FILE=/iris-config/merge.cpf
-    command: --key /tmp/iris.key
-    volumes:
-      - type: bind
-        source: ./licenses/iris.key
-        target: /tmp/iris.key
-      - type: bind
-        source: semanticsearch/merge.cpf
-        target: /iris-config/merge.cpf
-      - type: bind
-        source: ./semanticsearch/volumes
-        target: /volumes
-    healthcheck:
-      # The irisHealth.sh script simply checks IRIS status via the qlist command, however this is not sufficient for our purposes.
-      # Services that depend on the IRIS container's health when initializing, like the orchestrator, need to be able to connect over JDBC
-      # and run queries upon startup. By checking that the IRIS container is accepting connections on the JDBC port, we can confirm
-      # that IRIS can receive queries over JDBC and is running, since the SuperServer must be up in order for the former to be possible.
-      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/1972'"]
-      interval: 5s
-      retries: 100
-      start_period: 20s
-      timeout: 600s
-
-  semantic-search-webgateway:
-    image: irepo.intersystems.com/sds-docker-dev/totalview/vectordb-webgateway:${VERSION}
-    init: true
-    container_name: semantic-search-webgateway
-    hostname: semantic-search-webgateway
-    environment:
-      - ISC_CSP_INI_FILE=/webgateway-configs/CSP.ini
-      - ISC_CSP_CONF_FILE=/webgateway-configs/CSP.conf
-    volumes:
-    - type: bind
-      source: semanticsearch/webgateway/CSP.conf
-      target: /webgateway-configs/CSP.conf
-    - type: bind
-      source: semanticsearch/webgateway/CSP.ini
-      target: /webgateway-configs/CSP.ini
-    ports:
-    - "${CONF_SEMANTIC_SEARCH_LOCAL_WEB_PORT}:80"
 
 volumes:
   iris-durable-volume:

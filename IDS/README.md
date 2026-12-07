@@ -31,7 +31,6 @@ Here is a description of the contents of this repository that are useful to you:
 | `VERSION`                     | File that contains the version of the product on the current branch |
 | iris-volumes/DurableSYS       | This is where the `dur` folder of Durable %SYS of InterSystems IRIS will be created when the container starts, for the main IDS instance. That is what allows you to stop/start your containers without losing your data. |
 | ./iris-volumes/files-dir      | When using Data Studio FileDir Data Source connector, you will be able to see your file dir data sources folders being created here. You will also be able to drop files on the `Samples` and `Source` folders to test adding them to the Data Studio data catalog ingesting them on a Data Studio Recipe |
-| semanticsearch/volumes        | This is where the `dur` folder of Durable %SYS of InterSystems IRIS will be created when the container starts, for the vector database, which is separate from the main IDS instance. |
 | `CONF_IRIS_LOCAL_WEB_PORT`    | Local port used to reach the IRIS management portal. Default is 42773 which means that the management portal will be at http://localhost:42773/csp/sys/UtilHome.csp |
 | `CONF_IRIS_LOCAL_JDBC_PORT`   | Local port used to reach the IRIS SuperServer. Default is 41972. Which means that the default JDBC URL will be jdbc:IRIS://localhost:41972/B360 |
 | `CONF_FRONTEND_LOCAL_PORT`    | Local port used to reach the Angular UI Frontend. Default is 8081. Which means that the angular UI will be at http://localhost:8081 |
@@ -61,11 +60,27 @@ Here is the list of endpoints and credentials that you can use:
 |-------------------------|---------------------------------------------|------------------------|---------------------|
 | InterSystems Data Studio| http://localhost:8081                       | SystemAdmin            | sys                 |
 | IRIS Management Portal  | http://localhost:42773/csp/sys/UtilHome.csp | SuperUser              | sys                 |
-| Vector Database SMP     | http://localhost:42774/csp/sys/UtilHome.csp | SuperUser              | SYS                 |
 | JDBC Access to IRIS     | jdbc:IRIS://localhost:41972/B360            | SystemAdmin            | sys                 |
 | Langfuse                | http://localhost:8484                       | admin@intersystems.com | langfuse-idfs-admin |
 
   
+# Vector database for the AI Assistant
+
+The vector database is the `SDS` namespace of the same InterSystems IRIS instance that runs Data Studio (`iris-merge.cpf` creates it, with a user that can only use that namespace). There is no separate vector database container. When you configure an LLM vendor in Data Studio, enter these Vector DB settings:
+
+| Setting   | Value              |
+|-----------|--------------------|
+| JDBC Host | `business360-iris` |
+| JDBC Port | `1972`             |
+| Namespace | `SDS`              |
+| User      | `vectordb`         |
+| Password  | `SYS`              |
+| TLS       | off                |
+
+The first `./start.sh` after upgrading a composition created before this change takes a minute or two longer: it lets the old IRIS container shut down cleanly and keeps its encryption key in `./iris-volumes/encryptionkeys`, so the upgraded IDS can still read your data. Don't delete that folder: without it, IDS can't decrypt what it stored.
+
+If you upgrade a composition from a version that had a separate vector database (the `semantic-search-iris` container), change these settings in your LLM vendor configuration and rebuild your knowledge stores: the vectors stored in the old container are not moved. You can delete the old `./semanticsearch/volumes` folder (`./remove.sh` does it, along with all your other data).
+
 # Connecting to Data Studio using JDBC
 
 We recommend using [DBEaver](https://dbeaver.io/download/) to connect to Data Studio and work on your target data model. DBEaver brings the InterSystems IRIS JDBC driver already and you should be able to install it and get it connected to InterSystems IRIS in no time.
