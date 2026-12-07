@@ -67,14 +67,16 @@ then
         # their stop.sh could kill IRIS before it shut down. Let the old container recover and shut
         # down cleanly before it is replaced, or the upgraded IRIS will not let anyone log in.
         msg "Shutting down the existing IDS container cleanly before upgrading it (this takes a minute or two)..."
-        docker start ids-business360-iris-1 >/dev/null
-        exit_if_error "Could not start the existing IDS container."
-        for i in $(seq 1 120); do
-            [ "$(docker inspect ids-business360-iris-1 --format '{{.State.Health.Status}}' 2>/dev/null)" = "healthy" ] && break
-            sleep 5
-        done
-        docker stop -t 300 ids-business360-iris-1 >/dev/null
-        exit_if_error "Could not stop the existing IDS container."
+        if docker start ids-business360-iris-1 >/dev/null 2>&1;
+        then
+            for i in $(seq 1 120); do
+                [ "$(docker inspect ids-business360-iris-1 --format '{{.State.Health.Status}}' 2>/dev/null)" = "healthy" ] && break
+                sleep 5
+            done
+            docker stop -t 300 ids-business360-iris-1 >/dev/null
+        else
+            msg "Could not start the existing IDS container to shut it down cleanly. If nobody can log in to the upgraded IDS, run ./remove.sh (it deletes your data) and ./start.sh again."
+        fi
         msg "Keeping the encryption key of the existing IDS container..."
         docker cp ids-business360-iris-1:/intersystems/encryptionkeys/EncryptionKeyFile ./iris-volumes/encryptionkeys/EncryptionKeyFile
         exit_if_error "Could not copy the encryption key out of the existing IDS container."

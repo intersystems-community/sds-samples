@@ -66,13 +66,13 @@ Here is the list of endpoints and credentials that you can use:
   
 # Vector database for the AI Assistant
 
-The vector database is the `SDS` namespace of the same InterSystems IRIS instance that runs Data Studio (`iris-merge.cpf` creates it, with a user that can only use that namespace). There is no separate vector database container. When you configure an LLM vendor in Data Studio, enter these Vector DB settings:
+The vector database is the `VECTORDB` namespace of the same InterSystems IRIS instance that runs Data Studio (`iris-merge.cpf` creates it, with a user that can only use that namespace). There is no separate vector database container. When you configure an LLM vendor in Data Studio, enter these Vector DB settings:
 
 | Setting   | Value              |
 |-----------|--------------------|
 | JDBC Host | `business360-iris` |
 | JDBC Port | `1972`             |
-| Namespace | `SDS`              |
+| Namespace | `VECTORDB`         |
 | User      | `vectordb`         |
 | Password  | `SYS`              |
 | TLS       | off                |
