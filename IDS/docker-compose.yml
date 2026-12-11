@@ -2,7 +2,7 @@
 services:
 
   business360-iris:
-    image: irepo.intersystems.com/sds-docker-dev/totalview/iris:${VERSION}
+    image: irepo.intersystems.com/sds-docker-released/totalview/iris:${VERSION}
     hostname: business360-iris
     # IRIS needs more than Docker's default 10 seconds to shut down cleanly.
     stop_grace_period: 2m
@@ -62,7 +62,7 @@ services:
       timeout: 600s
 
   business360-frontend:
-    image: irepo.intersystems.com/sds-docker-dev/totalview/frontend:${VERSION}
+    image: irepo.intersystems.com/sds-docker-released/totalview/frontend:${VERSION}
     hostname: business360-frontend
     security_opt:
     - seccomp:unconfined
@@ -78,7 +78,7 @@ services:
   # This webgateway exists only so people can access the System Management Portal if needed
   # We removed access to the Management Portal from the frontend container
   smp-webgateway:
-    image: irepo.intersystems.com/sds-docker-dev/totalview/webgateway:${VERSION}
+    image: irepo.intersystems.com/sds-docker-released/totalview/webgateway:${VERSION}
     init: true
     container_name: smp-webgateway
     hostname: smp-webgateway
@@ -98,7 +98,7 @@ services:
       - default
 
   semantic-search-orchestrator:
-    image: irepo.intersystems.com/sds-docker-dev/totalview/orch:${VERSION}
+    image: irepo.intersystems.com/sds-docker-released/totalview/orch:${VERSION}
     container_name: semantic-search-orchestrator
     hostname: semantic-search-orchestrator
     restart: always

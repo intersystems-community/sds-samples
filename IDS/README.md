@@ -8,7 +8,7 @@ Here is what you will need:
 * If you are using Windows, **you must** [install Git](https://git-scm.com/download/win) and use GitBash as your shell (instead of cmd or powershell). **Make sure you start GitBash as an administrator!**
 * A machine with at least 32GiB of RAM and 8 physical cores (16 logical cores)
 * Docker installed on your machine configured to have access to at least 10 GiB of RAM and 8 logical cores
-* **An InterSystems employee account.** The images of this composition are in `irepo.intersystems.com/sds-docker-dev`, which only InterSystems employees can pull. Log in to it with `docker login irepo.intersystems.com` before you start.
+* **An InterSystems employee account.** The images of this composition are the released ones, in `irepo.intersystems.com/sds-docker-released`, which only InterSystems employees can pull. Log in to it with `docker login irepo.intersystems.com` before you start.
 * **An IRIS Advanced Server license** (server license, not concurrent user license). You can get one from the [Evaluation Service](https://evaluation.intersystems.com). Make sure you get a license for **InterSystems IRIS Advanced Server Running on Ubuntu Containers for your platform (x86, or ARM for Apple Silicon Macs)**, and save it as `./licenses/iris.key`. Licenses expire (usually on November 30): if IDS does not start, check the `ExpirationDate` and `Platform` lines of your key.
 
 **THIS COMPOSITION IS FOR EVALUATION PURPOSES ONLY. IT SHOULD NOT BE INSTALLED ON PRODUCTION SYSTEMS.**
